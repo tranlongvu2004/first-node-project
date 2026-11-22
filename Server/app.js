@@ -62,7 +62,7 @@ app.get("/api/users", requireApiAuthentication, (req, res) => {
     return res.status(400).json({Error: "Invalid input. Please enter a positive integer"});
    }
    const users = [];
-   const request = new Request( 'SELECT * from products where ProductID = @userId',
+   const request = new Request( 'SELECT * from Users where UserId = @userId',
          (err, rowCount) => {
             if (err) {
                 console.error("Database query failed:", err);
