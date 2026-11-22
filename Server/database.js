@@ -2,7 +2,7 @@
 const Connection = require('tedious').Connection;
 
 const config = {
-    server: 'Vutraan\SQLEXPRESS',
+    server: 'Vutraan',
     authentication: {
         type: 'default',
         options: {
@@ -11,8 +11,10 @@ const config = {
         }
     },
     options: {
+        port: 1433,
         encrypt: true,
-        database: 'LabProjectManagement'
+        database: 'LabProjectManagement',
+        instance: SQLEXPRESS
     }
 };
 
