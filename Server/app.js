@@ -5,10 +5,12 @@ const cors = require("cors");
 const { TYPES } = require("tedious");
 const Request = require("tedious").Request;
 const connection = require('./database');
+const cryto = require("crypto");
 
 
 const app = express();
-
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || "")
     .split(",")
     .map((origin) => origin.trim())
@@ -30,14 +32,6 @@ if (!apiAuthToken) {
     throw new Error("Missing required environment variable: API_AUTH_TOKEN");
 }
 
-function requireApiAuthentication(req, res, next) {
-    const authorization = req.get("authorization");
-    if (authorization !== `Bearer ${apiAuthToken}`) {
-        return res.status(401).json({ Error: "Authentication required" });
-    }
-    return next();
-}
-
 app.get('/', (req, res) => {
     res.send('Thành công!');
 });
@@ -56,7 +50,32 @@ app.get("/api/sum", (req, res) => {
     }
 });
 
-app.get("/api/users", requireApiAuthentication, (req, res) => {
+app.post("/api/createUser", (req, res) => {
+    const fullname = req.body.fullname;
+    const email = req.body.email;
+    const password = req.body.password;
+    console.log(req.body);
+    const hashedPassword = cryto.createHash("sha256").update(password).digest("hex"); 
+    let userId = null;
+    const request = new Request('INSERT INTO Users (FullName,Email, PasswordHash, RoleId) OUTPUT INSERTED.UserId VALUES (@fullname, @email, @hashedPassword,2);',
+        (err, rowCount, rows) => {
+            if (err) {
+                console.error("Database query failed:", err);
+                return res.status(500).json({ Error: "Database query failed" });
+            }
+            res.json({ UserId: userId });
+        }
+    );
+    request.on('row', (columns) => {
+         userId = columns[0].value;
+    });
+    request.addParameter('fullName', TYPES.VarChar, fullname);
+    request.addParameter('email', TYPES.VarChar, email);
+    request.addParameter('hashedPassword', TYPES.VarChar, hashedPassword);
+    connection.execSql(request);
+});
+
+app.get("/api/users", (req, res) => {
    const userId = Number(req.query.userId);
    if (!Number.isInteger(userId) || userId <= 0) {
     return res.status(400).json({Error: "Invalid input. Please enter a positive integer"});

@@ -2,19 +2,19 @@
 const Connection = require('tedious').Connection;
 
 const config = {
-    server: 'Vutraan',
+    server: process.env.DB_SERVER,
     authentication: {
         type: 'default',
         options: {
-            userName: 'tlv',
-            password: '123456'
+            userName: process.env.DB_USERNAME,
+            password: process.env.DB_PASSWORD
         }
     },
     options: {
-        port: 1433,
+        port: Number(process.env.DB_PORT || 1433),
         encrypt: true,
-        database: 'LabProjectManagement',
-        instance: SQLEXPRESS
+        trustServerCertificate: true,
+        database: process.env.DB_NAME
     }
 };
 
