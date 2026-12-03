@@ -27,11 +27,6 @@ app.use(cors({
 }));
 app.use(express.json());
 
-const apiAuthToken = process.env.API_AUTH_TOKEN;
-if (!apiAuthToken) {
-    throw new Error("Missing required environment variable: API_AUTH_TOKEN");
-}
-
 app.get('/', (req, res) => {
     res.send('Thành công!');
 });
